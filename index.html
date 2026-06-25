@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日雷達</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f1923;--bg2:#162130;--bg3:#1e2d3d;--bg4:#243447;--text:#e8edf2;--text2:#8fa3b8;--text3:#5a7a96;--green:#2ecc8a;--gdim:#1a5c3f;--red:#e05252;--rdim:#5c1f1f;--amber:#e0a94f;--blue:#4f9ee0;--border:#243447;--border2:#2e4560;--r:10px;--rs:6px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border2);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.htitle{font-size:18px;font-weight:700}
+.hbtns{display:flex;gap:8px}
+.btn{padding:7px 16px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--bg3);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--bg4)}
+.btn-g{background:var(--gdim);border-color:var(--green);color:var(--green)}
+.btn-g:hover{background:var(--green);color:#0f1923}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat{background:var(--bg2);padding:12px 20px}
+.slbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.sval{font-size:20px;font-weight:700}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border2);padding:0 20px}
+.tab{padding:11px 18px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab.on{color:var(--text);border-bottom-color:var(--green)}
+.main{padding:20px;max-width:1100px;margin:0 auto}
+.sec{display:none}.sec.on{display:block}
+.urlbox{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.urlbox p{font-size:12px;color:var(--text3);margin-bottom:8px}
+.urow{display:flex;gap:8px}
+.urow input{flex:1;padding:7px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-size:13px}
+.urow input:focus{outline:none;border-color:var(--blue)}
+.urow input::placeholder{color:var(--text3)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;transition:border-color .15s}
+.card:hover{border-color:var(--border2)}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.cname{font-size:14px;font-weight:600}.csub{font-size:11px;color:var(--text3);margin-top:2px}
+.badge{font-size:11px;padding:2px 9px;border-radius:99px;white-space:nowrap;font-weight:500}
+.bull{background:var(--gdim);color:var(--green);border:1px solid #1a5c3f}
+.bear{background:var(--rdim);color:var(--red);border:1px solid #5c1f1f}
+.neu{background:var(--bg4);color:var(--text2);border:1px solid var(--border2)}
+.cbody{font-size:13px;color:var(--text2);line-height:1.65}
+.ckey{margin-top:10px;padding:8px 10px;background:var(--gdim);border-left:2px solid var(--green);border-radius:0 var(--rs) var(--rs) 0;font-size:12px;color:#9fe1cb}
+.pts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pt{display:flex;gap:8px;font-size:13px;color:var(--text2);line-height:1.6}
+.ptd{color:var(--green);flex-shrink:0}
+.llist{display:flex;flex-direction:column;gap:8px}
+.litem{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.ldot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.lmeta{font-size:11px;color:var(--text3);margin-bottom:3px}
+.ltxt{font-size:13px;color:var(--text);line-height:1.6}
+.tag{font-size:10px;padding:1px 6px;border-radius:3px;margin-right:5px;display:inline-block}
+.ttn{background:#2e1a10;color:#e0794f}.ttp{background:#1a2a3a;color:var(--blue)}.tol{background:#1a1a2e;color:#d066e0}
+.ycards{display:flex;flex-direction:column;gap:12px}
+.ycard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.yhdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.yav{width:30px;height:30px;border-radius:50%;background:var(--rdim);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--red);flex-shrink:0}
+.ych{font-size:13px;font-weight:600}.yvid{font-size:11px;color:var(--text3);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:99px;font-size:12px;color:var(--text2)}
+.chip button{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;line-height:1;padding:0}
+.chip button:hover{color:var(--red)}
+.hint{font-size:11px;color:var(--text3);margin-top:4px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.skel{background:var(--bg3);border-radius:4px;animation:pulse 1.4s ease-in-out infinite}
+.sl{height:13px;margin-bottom:7px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.spin{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{color:var(--text2);font-size:13px;padding:36px 0;text-align:center}
+.err{background:var(--rdim);border:1px solid var(--red);border-radius:var(--rs);padding:10px 14px;color:var(--red);font-size:13px;margin-bottom:12px}
+.status{font-size:11px;color:var(--text3);margin-bottom:12px}
+.cfgbox{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.cfgtitle{font-size:13px;font-weight:600;margin-bottom:10px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.hbtns{gap:6px}.btn{padding:6px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div>
+    <div class="logo">Daily Signal Board</div>
+    <div class="htitle">每日雷達</div>
+  </div>
+  <div class="hbtns">
+    <button class="btn btn-g" onclick="refreshAll()">⟳ 更新今天資料</button>
+    <button class="btn" onclick="showTab('cfg',this)">⚙ 追蹤設定</button>
+  </div>
+</div>
+<div class="stats">
+  <div class="stat"><div class="slbl">最後更新</div><div class="sval" id="sv-time" style="font-size:13px;padding-top:3px">—</div></div>
+  <div class="stat"><div class="slbl">財經分析師</div><div class="sval" id="sv-fin">0</div></div>
+  <div class="stat"><div class="slbl">生活情報</div><div class="sval" id="sv-life">0</div></div>
+  <div class="stat"><div class="slbl">YouTube 收藏</div><div class="sval" id="sv-yt">0</div></div>
+</div>
+<div class="tabs">
+  <button class="tab on" onclick="showTab('fin',this)">財經判斷</button>
+  <button class="tab" onclick="showTab('life',this)">台南/台北體驗</button>
+  <button class="tab" onclick="showTab('yt',this)">YouTube 摘要</button>
+  <button class="tab" onclick="showTab('cfg',this)">追蹤設定</button>
+</div>
+<div class="main">
+  <div id="sec-fin" class="sec on">
+    <div class="urlbox">
+      <p>貼入財經文章網址，直接讀取並給你重點：</p>
+      <div class="urow"><input type="url" id="fin-url" placeholder="https://..."><button class="btn" onclick="readUrl('fin')">讀取重點</button></div>
+    </div>
+    <div class="status" id="fin-status"></div>
+    <div id="fin-content"><div class="loading">點「更新今天資料」取得最新分析師判斷</div></div>
+  </div>
+  <div id="sec-life" class="sec">
+    <div class="urlbox">
+      <p>貼入活動/優惠網址，直接抓重點：</p>
+      <div class="urow"><input type="url" id="life-url" placeholder="https://..."><button class="btn" onclick="readUrl('life')">讀取重點</button></div>
+    </div>
+    <div class="status" id="life-status"></div>
+    <div id="life-content"><div class="loading">點「更新今天資料」取得近期活動情報</div></div>
+  </div>
+  <div id="sec-yt" class="sec">
+    <div class="urlbox">
+      <p>貼入 YouTube 影片網址，AI 讀取並給 3–5 個重點：</p>
+      <div class="urow"><input type="url" id="yt-url" placeholder="https://www.youtube.com/watch?v=..."><button class="btn" style="border-color:#5c2020;color:var(--red)" onclick="readYTUrl()">分析影片</button></div>
+    </div>
+    <div class="status" id="yt-status"></div>
+    <div id="yt-content"><div class="loading">點「更新今天資料」或貼入影片網址開始分析</div></div>
+  </div>
+  <div id="sec-cfg" class="sec">
+    <div class="cfgbox">
+      <div class="cfgtitle">財經分析師 / 部落客</div>
+      <div class="urow" style="margin-bottom:8px"><input type="text" id="ana-inp" placeholder="新增名稱，例如：izaax、孫慶龍" onkeydown="if(event.key==='Enter')addA()"><button class="btn" onclick="addA()">新增</button></div>
+      <div class="chips" id="ana-chips"></div>
+      <div class="hint">預設：izaax、王伯達、JoeJoeJoe、Nicolas Young、Howard Marks、Jeremy Grantham、Ray Dalio、Michael Burry</div>
+    </div>
+    <div class="divider"></div>
+    <div class="cfgbox">
+      <div class="cfgtitle">YouTube 頻道收藏</div>
+      <div class="urow" style="margin-bottom:8px"><input type="text" id="yt-ch-inp" placeholder="頻道名稱，例如：Gooaye股癌" onkeydown="if(event.key==='Enter')addY()"><button class="btn" onclick="addY()">新增</button></div>
+      <div class="chips" id="yt-ch-chips"></div>
+      <div class="hint">AI 整理每個頻道最近影片的核心觀點，不含廣告業配</div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-g" style="width:100%;padding:10px;font-size:14px" onclick="saveAndRefresh()">儲存並立即更新所有資料</button>
+  </div>
+</div>
+<script>
+const DA=['izaax','王伯達','JoeJoeJoe','Nicolas Young','Howard Marks','Jeremy Grantham','Ray Dalio','Michael Burry'];
+const DY=['Gooaye股癌','財經M平方','尼可拉斯楊 Nicolas Young'];
+let analysts=[...DA],ytChs=[...DY];
+const API='/api/chat';
+
+function showTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  if(el&&el.classList)el.classList.add('on');
+  document.getElementById('sec-'+id).classList.add('on');
+}
+function addA(){const v=document.getElementById('ana-inp').value.trim();if(!v||analysts.includes(v))return;analysts.push(v);renderCfg();document.getElementById('ana-inp').value='';}
+function rmA(n){analysts=analysts.filter(a=>a!==n);renderCfg();}
+function addY(){const v=document.getElementById('yt-ch-inp').value.trim();if(!v||ytChs.includes(v))return;ytChs.push(v);renderCfg();document.getElementById('yt-ch-inp').value='';}
+function rmY(n){ytChs=ytChs.filter(c=>c!==n);renderCfg();}
+function renderCfg(){
+  document.getElementById('ana-chips').innerHTML=analysts.map(a=>`<span class="chip">${a}<button onclick="rmA('${a.replace(/'/g,"\\'")}')">×</button></span>`).join('');
+  document.getElementById('yt-ch-chips').innerHTML=ytChs.map(c=>`<span class="chip">${c}<button onclick="rmY('${c.replace(/'/g,"\\'")}')">×</button></span>`).join('');
+  document.getElementById('sv-yt').textContent=ytChs.length;
+}
+function skC(n){let h='<div class="cards">';for(let i=0;i<n;i++)h+=`<div class="card"><div class="skel sl" style="width:55%"></div><div class="skel sl"></div><div class="skel sl" style="width:75%"></div><div class="skel sl" style="width:55%"></div></div>`;return h+'</div>';}
+function skL(n){let h='<div class="llist">';for(let i=0;i<n;i++)h+=`<div class="litem"><div class="ldot" style="background:var(--bg4)"></div><div style="flex:1"><div class="skel sl" style="width:35%;margin-bottom:6px"></div><div class="skel sl" style="width:90%"></div></div></div>`;return h+'</div>';}
+function now2(){return new Date().toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function today(){return new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'});}
+async function ai(prompt,max=1400){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:max,messages:[{role:'user',content:prompt}]})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message||JSON.stringify(d.error));
+  return d.content.map(x=>x.text||'').join('');
+}
+function pj(txt){
+  const c=txt.replace(/```json|```/g,'').trim();
+  const a=c.indexOf('['),b=c.indexOf('{');
+  const s=a>=0&&(b<0||a<b)?a:b;
+  if(s<0)throw new Error('JSON解析失敗');
+  const e=c[s]==='['?c.lastIndexOf(']'):c.lastIndexOf('}');
+  return JSON.parse(c.slice(s,e+1));
+}
+async function fetchFin(){
+  document.getElementById('fin-content').innerHTML=skC(6);
+  document.getElementById('fin-status').textContent='';
+  try{
+    const txt=await ai(`今天是${today()}。針對以下財經分析師/意見領袖，給出他們近3個月對美股、台股的最新公開判斷：${analysts.join('、')}
+規則：verdict 具體說明為什麼多/空（2句），不能說「請看他最新影片」。key_point 最重要具體觀察（1句）。stance 只有bull/bear/neutral。近期無表態者 verdict 填「近期未有明確市場表態」，stance填neutral。
+只回覆JSON陣列，不要其他文字：[{"name":"名字","origin":"台灣/美國","stance":"bull","verdict":"...","key_point":"..."}]`);
+    const data=pj(txt);
+    document.getElementById('sv-time').textContent=now2();
+    document.getElementById('sv-fin').textContent=data.length;
+    document.getElementById('fin-status').textContent=`已更新 ${now2()} · ${data.length} 位分析師`;
+    let h='<div class="cards">';
+    for(const a of data){
+      const bc=a.stance==='bull'?'bull':a.stance==='bear'?'bear':'neu';
+      const bl=a.stance==='bull'?'↑ 多方':a.stance==='bear'?'↓ 空方':'→ 觀望';
+      h+=`<div class="card"><div class="ctop"><div><div class="cname">${a.name}</div><div class="csub">${a.origin}</div></div><span class="badge ${bc}">${bl}</span></div><div class="cbody">${a.verdict}</div><div class="ckey">▸ ${a.key_point}</div></div>`;
+    }
+    document.getElementById('fin-content').innerHTML=h+'</div>';
+  }catch(e){
+    document.getElementById('fin-content').innerHTML=`<div class="err">⚠ 取得失敗：${e.message}</div>`;
+    document.getElementById('fin-status').textContent='更新失敗';
+  }
+}
+async function fetchLife(){
+  document.getElementById('life-content').innerHTML=skL(8);
+  document.getElementById('life-status').textContent='';
+  try{
+    const txt=await ai(`今天是${today()}。提供台南、台北、線上「今天到未來2週內」的活動與優惠。
+規則：只給有明確時間的資訊。每條1句話（40字內）：什麼時間、什麼地點/平台、有什麼。不需要出處。廉航機票要有航線和票價。網購要有平台和折扣。
+只回覆JSON陣列：[{"text":"一句話重點","type":"food/deal/travel/event","location":"台南/台北/線上","date":"如6/28","urgency":"限時/本週/本月"}]
+至少12個，涵蓋台南活動、台北活動、機票、電商優惠。`);
+    const data=pj(txt);
+    document.getElementById('sv-life').textContent=data.length;
+    document.getElementById('life-status').textContent=`已更新 ${now2()} · ${data.length} 條情報`;
+    const dc={food:'#D85A30',deal:'#BA7517',travel:'#378ADD',event:'#D4537E'};
+    const tc={'台南':'ttn','台北':'ttp','線上':'tol'};
+    const us={'限時':'color:#e05252;font-weight:600','本週':'color:#e0a94f','本月':'color:var(--text3)','長期':'color:var(--text3)'};
+    let h='<div class="llist">';
+    for(const item of data){
+      h+=`<div class="litem"><div class="ldot" style="background:${dc[item.type]||dc.event}"></div><div style="flex:1"><div class="lmeta"><span class="tag ${tc[item.location]||'tol'}">${item.location}</span><span style="${us[item.urgency]||us['長期']}">${item.date} · ${item.urgency}</span></div><div class="ltxt">${item.text}</div></div></div>`;
+    }
+    document.getElementById('life-content').innerHTML=h+'</div>';
+  }catch(e){
+    document.getElementById('life-content').innerHTML=`<div class="err">⚠ 取得失敗：${e.message}</div>`;
+    document.getElementById('life-status').textContent='更新失敗';
+  }
+}
+async function fetchYT(){
+  if(!ytChs.length){document.getElementById('yt-content').innerHTML='<div class="loading">請先在「追蹤設定」新增 YouTube 頻道</div>';return;}
+  document.getElementById('yt-content').innerHTML='<div class="loading"><span class="spin"></span>分析頻道最新內容...</div>';
+  document.getElementById('yt-status').textContent='';
+  try{
+    const txt=await ai(`今天是${today()}。以下YouTube頻道最新重要影片的內容重點：${ytChs.join('、')}
+規則：只給真實內容重點（分析了什麼指標、提到什麼數據、給了什麼方向）。完全不要廣告、贊助商、業配、訂閱引導。每頻道3-5個重點。
+只回覆JSON陣列：[{"name":"頻道名","video_title":"影片主題","date":"大概日期","points":["重點1","重點2","重點3"]}]`);
+    const data=pj(txt);
+    document.getElementById('yt-status').textContent=`已更新 ${now2()} · ${data.length} 個頻道`;
+    let h='<div class="ycards">';
+    for(const ch of data){
+      const ini=(ch.name||'YT').slice(0,2);
+      h+=`<div class="ycard"><div class="yhdr"><div class="yav">${ini}</div><div><div class="ych">${ch.name}</div><div class="yvid">${ch.video_title}（${ch.date}）</div></div></div><div class="pts">${(ch.points||[]).map(p=>`<div class="pt"><span class="ptd">▸</span><span>${p}</span></div>`).join('')}</div></div>`;
+    }
+    document.getElementById('yt-content').innerHTML=h+'</div>';
+  }catch(e){
+    document.getElementById('yt-content').innerHTML=`<div class="err">⚠ 取得失敗：${e.message}</div>`;
+    document.getElementById('yt-status').textContent='更新失敗';
+  }
+}
+async function readUrl(type){
+  const inp=document.getElementById(type+'-url');
+  const url=inp.value.trim();
+  if(!url){alert('請先貼入網址');return;}
+  const cont=document.getElementById(type+'-content');
+  const prev=cont.innerHTML;
+  cont.innerHTML='<div class="loading"><span class="spin"></span>讀取並分析中...</div>';
+  try{
+    const prompt=type==='fin'
+      ?`財經文章：${url}\n給我4-5個重點，不要廣告業配，不要前言。只回覆JSON：{"title":"標題","points":["重點1","重點2","重點3","重點4"]}`
+      :`活動頁面：${url}\n給我重點：時間、地點、有什麼。只回覆JSON：{"title":"名稱","date":"日期","location":"地點","summary":"1-2句重點"}`;
+    const txt=await ai(prompt,800);
+    const d=pj(txt);
+    inp.value='';
+    if(type==='fin'){
+      const nc=`<div class="card" style="border-color:var(--blue);margin-bottom:12px"><div class="cname" style="margin-bottom:8px">📄 ${d.title||'文章摘要'}</div><div class="pts">${(d.points||[]).map(p=>`<div class="pt"><span class="ptd">▸</span><span>${p}</span></div>`).join('')}</div></div>`;
+      cont.innerHTML='<div class="cards">'+nc+(prev.includes('class="cards"')?prev.replace('<div class="cards">','').replace(/^/,''):'')+'</div>';
+    }else{
+      const nc=`<div class="litem" style="border-color:var(--blue);margin-bottom:8px"><div class="ldot" style="background:var(--blue)"></div><div style="flex:1"><div class="lmeta" style="color:var(--blue)">${d.date||''} · ${d.location||''}</div><div class="ltxt"><strong>${d.title||''}</strong> — ${d.summary||''}</div></div></div>`;
+      cont.innerHTML='<div class="llist">'+nc+(prev.includes('class="llist"')?prev.replace('<div class="llist">',''):'</div>');
+    }
+  }catch(e){
+    cont.innerHTML=`<div class="err">讀取失敗：${e.message}</div>`+prev;
+  }
+}
+async function readYTUrl(){
+  const url=document.getElementById('yt-url').value.trim();
+  if(!url){alert('請貼入YouTube影片網址');return;}
+  const cont=document.getElementById('yt-content');
+  const prev=cont.innerHTML;
+  cont.innerHTML='<div class="loading"><span class="spin"></span>分析影片中...</div>';
+  try{
+    const txt=await ai(`YouTube影片：${url}\n給我3-5個真實內容重點（指標、數據、結論）。不要廣告業配訂閱引導。只回覆JSON：{"channel":"頻道名","video_title":"主題","points":["重點1","重點2","重點3"]}`,800);
+    const d=pj(txt);
+    const ini=(d.channel||'YT').slice(0,2);
+    const nc=`<div class="ycard" style="border-color:var(--blue);margin-bottom:12px"><div class="yhdr"><div class="yav" style="background:#1a2a3a;color:var(--blue)">${ini}</div><div><div class="ych">${d.channel||'YouTube'}</div><div class="yvid">${d.video_title||'影片摘要'}</div></div></div><div class="pts">${(d.points||[]).map(p=>`<div class="pt"><span class="ptd">▸</span><span>${p}</span></div>`).join('')}</div></div>`;
+    cont.innerHTML='<div class="ycards">'+nc+'</div>'+prev;
+    document.getElementById('yt-url').value='';
+  }catch(e){
+    cont.innerHTML=`<div class="err">分析失敗：${e.message}</div>`+prev;
+  }
+}
+function saveAndRefresh(){showTab('fin',document.querySelector('.tab'));document.querySelector('.tab').classList.add('on');refreshAll();}
+function refreshAll(){fetchFin();fetchLife();fetchYT();}
+renderCfg();
+</script>
+</body>
+</html>
